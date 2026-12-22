@@ -1,0 +1,26 @@
+1:"$Sreact.fragment"
+2:I[2904,["928","static/chunks/928-0faab83b2a9ca109.js","857","static/chunks/857-254d2fe86ef28ddc.js","229","static/chunks/229-3cf5167518513f03.js","177","static/chunks/app/layout-d2578a65b6085186.js"],"JotaiProvider"]
+3:I[2904,["928","static/chunks/928-0faab83b2a9ca109.js","857","static/chunks/857-254d2fe86ef28ddc.js","229","static/chunks/229-3cf5167518513f03.js","177","static/chunks/app/layout-d2578a65b6085186.js"],"MessagingProvider"]
+4:I[597,["928","static/chunks/928-0faab83b2a9ca109.js","857","static/chunks/857-254d2fe86ef28ddc.js","229","static/chunks/229-3cf5167518513f03.js","177","static/chunks/app/layout-d2578a65b6085186.js"],"NavigationLockProvider"]
+5:I[5244,[],""]
+6:I[3866,[],""]
+7:I[5311,["425","static/chunks/425-1974eb86b4cdff36.js","345","static/chunks/app/not-found-4a2e0840a6a9c723.js"],"default"]
+8:I[7033,[],"ClientPageRoot"]
+9:I[8152,["974","static/chunks/app/page-cd9a44b975fd59b2.js"],"default"]
+c:I[6213,[],"OutletBoundary"]
+e:I[1271,["209","static/chunks/app/loading-d4ea3c3fbc413836.js"],"default"]
+f:I[6213,[],"MetadataBoundary"]
+11:I[6213,[],"ViewportBoundary"]
+13:I[4835,[],""]
+:HL["/portal-shop-preview/_next/static/media/313510e2713fb214-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/portal-shop-preview/_next/static/media/39e79b67dbe577f4-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/portal-shop-preview/_next/static/media/586e57b3d60ee73a-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/portal-shop-preview/_next/static/media/5951dca31bbf066d-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/portal-shop-preview/_next/static/css/b546b0397846818e.css","style"]
+:HL["/portal-shop-preview/_next/static/css/1dbb7bd81394f741.css","style"]
+0:{"P":null,"b":"a2OZNYCuGrj82gUm7WJPC","p":"/portal-shop-preview","c":["",""],"i":false,"f":[[["",{"children":["__PAGE__",{}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/portal-shop-preview/_next/static/css/b546b0397846818e.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/portal-shop-preview/_next/static/css/1dbb7bd81394f741.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","data-look":"glass","children":["$","body",null,{"className":"__variable_caea6e __variable_054375 __variable_47cfe3 antialiased","children":["$","$L2",null,{"children":["$","$L3",null,{"children":["$","$L4",null,{"children":["$","$L5",null,{"parallelRouterKey":"children","segmentPath":["children"],"error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[],["$","$L7",null,{}]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]}]}]]}],{"children":["__PAGE__",["$","$1","c",{"children":[["$","$L8",null,{"Component":"$9","searchParams":{},"params":{},"promises":["$@a","$@b"]}],null,["$","$Lc",null,{"children":"$Ld"}]]}],{},null,false]},[["$","$Le","l",{}],[],[]],false],["$","$1","h",{"children":[null,["$","$1","9Q7OJaD_yrOvEeX_sw1iP",{"children":[["$","$Lf",null,{"children":"$L10"}],["$","$L11",null,{"children":"$L12"}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}]]}],false]],"m":"$undefined","G":["$13","$undefined"],"s":false,"S":true}
+a:{}
+b:{}
+12:[["$","meta","0",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","1",{"name":"theme-color","content":"#FFFCF7"}]]
+10:[["$","meta","0",{"charSet":"utf-8"}],["$","title","1",{"children":"Optimal Shop, design preview"}],["$","meta","2",{"name":"description","content":"A design preview with made-up data."}],["$","meta","3",{"name":"referrer","content":"no-referrer"}],["$","meta","4",{"name":"robots","content":"noindex, nofollow, nocache"}],["$","meta","5",{"name":"googlebot","content":"noindex, nofollow"}],["$","link","6",{"rel":"icon","href":"/portal-shop-preview/optimal_icon_green.png"}]]
+d:null
