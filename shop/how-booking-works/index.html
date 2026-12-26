@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Optimal, design preview</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nocache">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#93a0a6">
+<link rel="icon" href="/portal-shop-preview/gate/mark.png">
+<link rel="preload" as="font" type="font/woff2" href="/portal-shop-preview/gate/castoro.woff2" crossorigin>
+<style>
+@font-face { font-family: Castoro; src: url(/portal-shop-preview/gate/castoro.woff2) format('woff2'); font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+html { height: 100%; background: #93a0a6; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { min-height: 100%; min-height: 100dvh; display: grid; align-items: center; padding: 24px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); font: 17px/1.45 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1f241c; }
+.lake { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; z-index: -1; }
+main { width: 100%; max-width: 420px; margin: 0 auto; padding: 30px 28px 28px; border-radius: 24px; background: rgba(255, 252, 247, 0.86); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 30px 60px -30px rgba(12, 26, 14, 0.55); }
+@media (min-width: 900px) { main { margin-left: max(7vw, 48px); } }
+.logo { display: block; height: 26px; width: auto; }
+h1 { margin-top: 26px; font: 400 40px/1.02 Castoro, Georgia, serif; letter-spacing: -0.01em; }
+.sub { margin-top: 10px; color: #4a4f45; }
+form { margin-top: 24px; }
+label[for=pw] { display: block; margin-bottom: 7px; font-weight: 500; }
+.field { position: relative; }
+#pw { width: 100%; height: 54px; padding: 0 78px 0 16px; border: 1px solid rgba(44, 78, 37, 0.35); border-radius: 12px; background: #fffdfa; font: inherit; font-size: 18px; color: inherit; }
+#pw:focus { outline: 2px solid #2c4e25; outline-offset: 1px; border-color: transparent; }
+#show { position: absolute; right: 5px; top: 5px; height: 44px; padding: 0 13px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 16px; font-weight: 500; color: #2c4e25; cursor: pointer; }
+.keep { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; font-size: 16px; cursor: pointer; }
+.keep input { width: 20px; height: 20px; accent-color: #2c4e25; }
+.go { width: 100%; height: 54px; margin-top: 10px; border: 0; border-radius: 999px; background: #2c4e25; color: #fffcf7; font: inherit; font-weight: 500; cursor: pointer; transition: background 0.15s, transform 0.12s; }
+.go:active { transform: scale(0.985); }
+.go[disabled] { cursor: default; opacity: 0.75; }
+@media (hover: hover) { .go:not([disabled]):hover { background: #1f3b1a; } }
+button:focus-visible, .keep input:focus-visible { outline: 2px solid #2c4e25; outline-offset: 2px; }
+#say { min-height: 1.45em; margin-top: 12px; font-size: 16px; color: #9a3412; }
+#say:empty { min-height: 0; margin-top: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<img class="lake" src="/portal-shop-preview/gate/lake.webp" alt="">
+<main id="gate" hidden>
+  <img class="logo" src="/portal-shop-preview/gate/logo.png" alt="Optimal">
+  <h1>Design preview</h1>
+  <p class="sub">Made-up data, for the team only.</p>
+  <form id="form">
+    <label for="pw">Team password</label>
+    <div class="field">
+      <input id="pw" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required aria-describedby="say">
+      <button id="show" type="button" aria-pressed="false" aria-controls="pw">Show</button>
+    </div>
+    <label class="keep"><input id="keep" type="checkbox"> Remember it here for 30 days</label>
+    <button class="go" id="go" type="submit">Open</button>
+    <p id="say" role="alert"></p>
+  </form>
+</main>
+<noscript><style>#gate{display:block!important}#form{display:none}</style></noscript>
+<script>
+(() => {
+  const BASE = '/portal-shop-preview/', $ = (id) => document.getElementById(id), HOUR = 3600e3
+  const say = (words) => { $('say').textContent = words }
+  const enc = new TextEncoder()
+  const able = 'serviceWorker' in navigator && window.crypto && crypto.subtle && window.indexedDB && window.DecompressionStream
+
+  const store = (mode, run) => new Promise((done, fail) => {
+    const open = indexedDB.open('portal-shop-preview', 1)
+    open.onupgradeneeded = () => open.result.createObjectStore('key')
+    open.onerror = () => fail(open.error)
+    open.onsuccess = () => {
+      const db = open.result, t = db.transaction('key', mode), r = run(t.objectStore('key'))
+      t.oncomplete = () => { db.close(); done(r.result) }
+      t.onerror = t.onabort = () => { db.close(); fail(t.error) }
+    }
+  })
+  const lock = async () => (await fetch(BASE + 'lock.json', { cache: 'no-store' })).json()
+  /** The key opens the list of files, or it isn't the key. */
+  async function opens(key, name) {
+    const r = await fetch(BASE + 'f/' + name)
+    if (!r.ok) throw new Error('missing')
+    const all = await r.arrayBuffer()
+    try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12), additionalData: enc.encode(name) }, key, all.slice(12)); return true } catch { return false }
+  }
+  async function keyFrom(password, { salt, iterations }) {
+    const raw = await crypto.subtle.importKey('raw', enc.encode(password.trim().normalize('NFKC')), 'PBKDF2', false, ['deriveBits'])
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(salt), (c) => c.charCodeAt(0)), iterations }, raw, 256)
+    const master = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey'])
+    return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: enc.encode('files') }, master, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
+  }
+  /** Hand over to the worker and load the page they asked for. */
+  async function enter() {
+    // If the worker isn't answering, a reload would only come back here.
+    const tries = Number(sessionStorage.getItem('gate.tries') || 0)
+    if (tries >= 2) { sessionStorage.removeItem('gate.tries'); throw new Error('worker') }
+    sessionStorage.setItem('gate.tries', String(tries + 1))
+    await navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE, updateViaCache: 'none' })
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller) await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 3000) })
+    location.reload()
+  }
+  const show = (words) => { $('gate').hidden = false; if (words) say(words); if (matchMedia('(hover: hover)').matches) $('pw').focus() }
+  const CANT = 'This browser can’t open the preview. Open the link in Safari or Chrome, not in a private window.'
+
+  if (!able) { show(CANT); $('go').disabled = true; return }
+
+  $('show').addEventListener('click', () => {
+    const on = $('pw').type === 'password'
+    $('pw').type = on ? 'text' : 'password'; $('show').textContent = on ? 'Hide' : 'Show'; $('show').setAttribute('aria-pressed', on)
+  })
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault()
+    if ($('go').disabled) return
+    say(''); $('go').disabled = true; $('go').textContent = 'Opening…'
+    const back = (words) => { say(words); $('go').disabled = false; $('go').textContent = 'Open' }
+    try {
+      const l = await lock(), key = await keyFrom($('pw').value, l)
+      if (!(await opens(key, l.list))) { back('That isn’t the password. Check for a missing letter and try again.'); $('pw').select(); return }
+      await store('readwrite', (s) => s.put({ key, until: Date.now() + ($('keep').checked ? 30 * 24 : 12) * HOUR }, 'key'))
+      sessionStorage.removeItem('gate.tries')
+      await enter()
+    } catch (err) {
+      back(err.message === 'worker' || err.name === 'SecurityError' || err.name === 'InvalidStateError' ? CANT : 'That didn’t load. Check your connection and try again.')
+    }
+  })
+
+  // Already opened here: straight in. The gate only shows once that's been ruled out.
+  ;(async () => {
+    try {
+      const had = await store('readonly', (s) => s.get('key'))
+      if (!had || had.until < Date.now()) { sessionStorage.removeItem('gate.tries'); return show() }
+      const l = await lock()
+      if (await opens(had.key, l.list)) return await enter()
+      await store('readwrite', (s) => s.delete('key'))
+      show('The password has changed. Enter the new one.')
+    } catch (err) { show(err.message === 'worker' ? CANT : '') }
+  })()
+})()
+</script>
+</body>
+</html>
