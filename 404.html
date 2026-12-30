@@ -23,6 +23,7 @@ h1 { margin-top: 26px; font: 400 40px/1.02 Castoro, Georgia, serif; letter-spaci
 form { margin-top: 24px; }
 label[for=pw] { display: block; margin-bottom: 7px; font-weight: 500; }
 .field { position: relative; }
+.who { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 #pw { width: 100%; height: 54px; padding: 0 78px 0 16px; border: 1px solid rgba(44, 78, 37, 0.35); border-radius: 12px; background: #fffdfa; font: inherit; font-size: 18px; color: inherit; }
 #pw:focus { outline: 2px solid #2c4e25; outline-offset: 1px; border-color: transparent; }
 #show { position: absolute; right: 5px; top: 5px; height: 44px; padding: 0 13px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 16px; font-weight: 500; color: #2c4e25; cursor: pointer; }
@@ -46,6 +47,8 @@ button:focus-visible, .keep input:focus-visible { outline: 2px solid #2c4e25; ou
   <h1>Design preview</h1>
   <p class="sub">Made-up data, for the team only.</p>
   <form id="form">
+    <!-- Other previews on this address have passwords too. A name of its own keeps a browser from filling in one of theirs. -->
+    <input name="username" type="text" value="shop-preview" autocomplete="username" readonly tabindex="-1" aria-hidden="true" class="who">
     <label for="pw">Team password</label>
     <div class="field">
       <input id="pw" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required aria-describedby="say">
@@ -88,6 +91,8 @@ button:focus-visible, .keep input:focus-visible { outline: 2px solid #2c4e25; ou
     const master = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey'])
     return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: enc.encode('files') }, master, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
   }
+  /** As it's written in its file, whatever a phone or a chat did to it: capitals, long dashes, spaces, none at all. */
+  const tidy = (s) => (s.normalize('NFKC').toLowerCase().match(/[a-z0-9]/g) || []).join('').replace(/.{4}(?=.)/g, (four) => four + '-')
   /** Hand over to the worker and load the page they asked for. */
   async function enter() {
     // If the worker isn't answering, a reload would only come back here.
@@ -104,18 +109,19 @@ button:focus-visible, .keep input:focus-visible { outline: 2px solid #2c4e25; ou
 
   if (!able) { show(CANT); $('go').disabled = true; return }
 
-  $('show').addEventListener('click', () => {
-    const on = $('pw').type === 'password'
-    $('pw').type = on ? 'text' : 'password'; $('show').textContent = on ? 'Hide' : 'Show'; $('show').setAttribute('aria-pressed', on)
-  })
+  const see = (on) => { $('pw').type = on ? 'text' : 'password'; $('show').textContent = on ? 'Hide' : 'Show'; $('show').setAttribute('aria-pressed', on) }
+  $('show').addEventListener('click', () => see($('pw').type === 'password'))
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault()
     if ($('go').disabled) return
     say(''); $('go').disabled = true; $('go').textContent = 'Opening…'
     const back = (words) => { say(words); $('go').disabled = false; $('go').textContent = 'Open' }
     try {
-      const l = await lock(), key = await keyFrom($('pw').value, l)
-      if (!(await opens(key, l.list))) { back('That isn’t the password. Check for a missing letter and try again.'); $('pw').select(); return }
+      const l = await lock(), typed = $('pw').value.trim()
+      let key
+      for (const word of new Set([typed, tidy(typed)])) { const k = await keyFrom(word, l); if (await opens(k, l.list)) { key = k; break } }
+      // Shown, so they can see what was really typed, pasted or filled in for them.
+      if (!key) { see(true); back('That isn’t the password. Check it against what’s in the box.'); $('pw').select(); return }
       await store('readwrite', (s) => s.put({ key, until: Date.now() + ($('keep').checked ? 30 * 24 : 12) * HOUR }, 'key'))
       sessionStorage.removeItem('gate.tries')
       await enter()
