@@ -34,6 +34,8 @@ label[for=pw] { display: block; margin-bottom: 7px; font-weight: 500; }
 .go[disabled] { cursor: default; opacity: 0.75; }
 @media (hover: hover) { .go:not([disabled]):hover { background: #1f3b1a; } }
 button:focus-visible, .keep input:focus-visible { outline: 2px solid #2c4e25; outline-offset: 2px; }
+#cant { margin-top: 24px; }
+#cant p { margin-bottom: 18px; text-wrap: pretty; }
 #say { min-height: 1.45em; margin-top: 12px; font-size: 16px; color: #9a3412; }
 #say:empty { min-height: 0; margin-top: 0; }
 [hidden] { display: none !important; }
@@ -58,6 +60,10 @@ button:focus-visible, .keep input:focus-visible { outline: 2px solid #2c4e25; ou
     <button class="go" id="go" type="submit">Open</button>
     <p id="say" role="alert"></p>
   </form>
+  <div id="cant" role="alert" hidden>
+    <p>This browser can’t open the preview. Open the link in Chrome or Safari, not in a private window or inside another app.</p>
+    <button class="go" id="copy" type="button">Copy the link</button>
+  </div>
 </main>
 <noscript><style>#gate{display:block!important}#form{display:none}</style></noscript>
 <script>
@@ -93,21 +99,40 @@ button:focus-visible, .keep input:focus-visible { outline: 2px solid #2c4e25; ou
   }
   /** As it's written in its file, whatever a phone or a chat did to it: capitals, long dashes, spaces, none at all. */
   const tidy = (s) => (s.normalize('NFKC').toLowerCase().match(/[a-z0-9]/g) || []).join('').replace(/.{4}(?=.)/g, (four) => four + '-')
+  /** Some browsers inside other apps have the worker but won't start it. Told apart from a bad connection, which can be tried again. */
+  async function worker() {
+    try { return await navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE, updateViaCache: 'none' }) } catch {
+      const there = await fetch(BASE + 'sw.js', { cache: 'no-store' }).then((r) => r.ok, () => false)
+      throw new Error(there ? 'worker' : 'offline')
+    }
+  }
+  const within = (ms, promise) => Promise.race([promise, new Promise((_, fail) => setTimeout(() => fail(new Error('worker')), ms))])
   /** Hand over to the worker and load the page they asked for. */
   async function enter() {
     // If the worker isn't answering, a reload would only come back here.
     const tries = Number(sessionStorage.getItem('gate.tries') || 0)
     if (tries >= 2) { sessionStorage.removeItem('gate.tries'); throw new Error('worker') }
     sessionStorage.setItem('gate.tries', String(tries + 1))
-    await navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE, updateViaCache: 'none' })
-    await navigator.serviceWorker.ready
+    await worker()
+    await within(10000, navigator.serviceWorker.ready)
     if (!navigator.serviceWorker.controller) await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 3000) })
     location.reload()
   }
   const show = (words) => { $('gate').hidden = false; if (words) say(words); if (matchMedia('(hover: hover)').matches) $('pw').focus() }
-  const CANT = 'This browser can’t open the preview. Open the link in Safari or Chrome, not in a private window.'
+  /** Said before they type anything, wherever that's possible. */
+  function cant() {
+    $('gate').hidden = false; $('form').hidden = true; $('cant').hidden = false
+    sessionStorage.removeItem('gate.tries')
+    if (window.indexedDB) store('readwrite', (s) => s.delete('key')).catch(() => {})
+  }
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href) } catch {
+      const t = document.body.appendChild(Object.assign(document.createElement('textarea'), { value: location.href })); t.select(); document.execCommand('copy'); t.remove()
+    }
+    $('copy').textContent = 'Copied'; setTimeout(() => { $('copy').textContent = 'Copy the link' }, 2000)
+  })
 
-  if (!able) { show(CANT); $('go').disabled = true; return }
+  if (!able) return cant()
 
   const see = (on) => { $('pw').type = on ? 'text' : 'password'; $('show').textContent = on ? 'Hide' : 'Show'; $('show').setAttribute('aria-pressed', on) }
   $('show').addEventListener('click', () => see($('pw').type === 'password'))
@@ -126,7 +151,8 @@ button:focus-visible, .keep input:focus-visible { outline: 2px solid #2c4e25; ou
       sessionStorage.removeItem('gate.tries')
       await enter()
     } catch (err) {
-      back(err.message === 'worker' || err.name === 'SecurityError' || err.name === 'InvalidStateError' ? CANT : 'That didn’t load. Check your connection and try again.')
+      if (err.message === 'worker' || err.name === 'SecurityError' || err.name === 'InvalidStateError') return cant()
+      back('That didn’t load. Check your connection and try again.')
     }
   })
 
@@ -134,12 +160,12 @@ button:focus-visible, .keep input:focus-visible { outline: 2px solid #2c4e25; ou
   ;(async () => {
     try {
       const had = await store('readonly', (s) => s.get('key'))
-      if (!had || had.until < Date.now()) { sessionStorage.removeItem('gate.tries'); return show() }
+      if (!had || had.until < Date.now()) { sessionStorage.removeItem('gate.tries'); show(); return await worker() }
       const l = await lock()
       if (await opens(had.key, l.list)) return await enter()
       await store('readwrite', (s) => s.delete('key'))
       show('The password has changed. Enter the new one.')
-    } catch (err) { show(err.message === 'worker' ? CANT : '') }
+    } catch (err) { if (err.message === 'worker') cant(); else show() }
   })()
 })()
 </script>
